@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep location data and demo moderation rules in a browser-safe domain module, separate from the lazy-loaded Leaflet map, so SSR never evaluates map browser APIs.
+- Publishing and moderation are explicitly session-only role-switcher demos, not authenticated permissions or persistent services.
+- Use OpenFreeMap Positron via the MapLibre Leaflet bridge with an explicit Vite worker URL; CARTO requires a user-provided API key.
