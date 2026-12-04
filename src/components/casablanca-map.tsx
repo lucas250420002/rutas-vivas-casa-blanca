@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, Marker, useMap } from "react-leaflet";
+import { MapContainer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
 import { maplibreGL } from "@maplibre/maplibre-gl-leaflet";
 import { setWorkerUrl } from "maplibre-gl";
@@ -48,7 +48,18 @@ function VenueMarker({ notice, active, onSelect }: { notice: Notice; active: boo
     const tone = categoryTone[notice.category];
     return L.divIcon({ className: "venue-marker", iconSize: [42, 42], iconAnchor: [21, 21], html: `<div class="marker-badge ${tone} ${active ? "active" : ""}" title="${notice.establishment.replace(/["<>]/g, "")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${iconPaths[tone] ?? iconPaths['coastal']}</svg></div>` });
   }, [notice, active]);
-  return <Marker position={[notice.lat, notice.lng]} icon={icon} title={notice.establishment} eventHandlers={{ click: () => onSelect(notice) }} />;
+  return <Marker position={[notice.lat, notice.lng]} icon={icon} title={notice.establishment} eventHandlers={{ click: () => onSelect(notice) }}>
+    <Popup className="custom-map-popup" closeButton={false}>
+      <div className="popup-card">
+        <img src={notice.image} alt={notice.establishment} className="popup-photo" />
+        <div className="popup-content">
+          <span className={`category-label text-[10px] tone-${categoryTone[notice.category]}`}><CategoryIcon category={notice.category} size={10} />{notice.category}</span>
+          <h4 className="font-bold text-xs mt-1 mb-0.5">{notice.establishment}</h4>
+          <p className="text-[10px] text-muted-foreground line-clamp-2">{notice.summary}</p>
+        </div>
+      </div>
+    </Popup>
+  </Marker>;
 }
 
 export default function CasablancaMap({ notices, selected, onSelect, onClose, visible }: {

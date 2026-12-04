@@ -1,24 +1,21 @@
-# Rutas Vivas Casa Blanca
+# Rutas Vivas Casablanca
 
-Implement exactly the screenshot and nothing else
+Portal web interactivo para descubrir noticias, sabores, prestadores y encuentros en el Valle de Casablanca, Chile.
 
-This project was built with [Lovable](https://lovable.dev).
+## Desarrollo local
 
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/a30a0845-63bf-4a6f-b2da-68755eb072ef).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Requisitos: Node.js y npm.
 
 ```sh
 git clone <this-repository-url>
 cd <repository-name>
-npm i
+npm install
 npm run dev
 ```
+
+## Pruebas
+
+```sh
+npm test
+```
+

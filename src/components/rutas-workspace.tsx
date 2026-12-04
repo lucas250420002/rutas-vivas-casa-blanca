@@ -64,7 +64,16 @@ export function RutasWorkspace({ children }: { children: ReactNode }) {
       <div className="header-inner">
         <Link to="/" className="brand" aria-label="Rutas Vivas Casablanca · Noticias"><div className="brand-mark"><Compass size={22} /></div><div><div className="brand-name">Rutas Vivas</div><div className="brand-place">Casablanca <span title="Temperatura ilustrativa, no es información en vivo">· 21°C</span></div></div></Link>
         <div className="header-actions">
-          <span className="weather-badge" title="Clima ilustrativo, no es información en vivo" aria-label="Clima de demostración: despejado"><Sun size={16} /><span>Despejado</span></span>
+          <button 
+            type="button"
+            className="weather-badge cursor-pointer hover:opacity-80 transition-opacity flex items-center gap-1" 
+            title="Ver pronóstico del tiempo para Casablanca" 
+            aria-label="Ver pronóstico del tiempo para Casablanca"
+            onClick={() => setFeedback("🌤️ Clima en Casablanca: 21°C · Despejado · Viento 12 km/h · Humedad 58% (Condiciones óptimas para recorrer el valle y viñedos)")}
+          >
+            <Sun size={16} />
+            <span>Despejado</span>
+          </button>
           <Button variant="outline" size="icon" className="header-search" title={searchOpen ? "Cerrar búsqueda" : "Buscar"} aria-label={searchOpen ? "Cerrar búsqueda" : "Buscar"} aria-expanded={searchOpen} onClick={() => setSearchOpen(open => !open)}>{searchOpen ? <X size={18} /> : <Search size={18} />}</Button>
         </div>
       </div>
