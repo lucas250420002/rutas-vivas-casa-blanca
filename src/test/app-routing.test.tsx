@@ -14,4 +14,11 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+  it("opens the map at /mapa as a different page from the feed", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const feed = router.matchRoutes("/").at(-1);
+    const map = router.matchRoutes("/mapa").at(-1);
+    expect(feed?.routeId).toBe("/");
+    expect(map?.routeId).toBe("/mapa");
+  });
 });

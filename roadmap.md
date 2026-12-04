@@ -3,3 +3,4 @@
 - [x] Build the interactive map, markers, venue details, and mobile view switching.
 - [x] Build session-only demo publishing, moderation, and category metrics.
 - [x] Verify photos, desktop/mobile flows, and rule tests.
+- [x] Separate the infinite feed and map into independent desktop/mobile pages and verify navigation.

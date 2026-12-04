@@ -33,3 +33,4 @@ use the editor.
 - Keep location data and demo moderation rules in a browser-safe domain module, separate from the lazy-loaded Leaflet map, so SSR never evaluates map browser APIs.
 - Publishing and moderation are explicitly session-only role-switcher demos, not authenticated permissions or persistent services.
 - Use OpenFreeMap Positron via the MapLibre Leaflet bridge with an explicit Vite worker URL; CARTO requires a user-provided API key.
+- Render feed and map in separate leaf routes inside a shared workspace provider so navigation preserves session-only demo state without a split-screen layout.
