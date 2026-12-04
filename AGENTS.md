@@ -34,3 +34,4 @@ use the editor.
 - Publishing and moderation are explicitly session-only role-switcher demos, not authenticated permissions or persistent services.
 - Use OpenFreeMap Positron via the MapLibre Leaflet bridge with an explicit Vite worker URL; CARTO requires a user-provided API key.
 - Render feed and map in separate leaf routes inside a shared workspace provider so navigation preserves session-only demo state without a split-screen layout.
+- Keep the account route as a session-only demo role selector and article reading in a dialog; neither implies authentication or persistent account data.

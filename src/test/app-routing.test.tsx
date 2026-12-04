@@ -21,4 +21,8 @@ describe("App routing", () => {
     expect(feed?.routeId).toBe("/");
     expect(map?.routeId).toBe("/mapa");
   });
+  it("opens demo account controls at /cuenta", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/cuenta").at(-1)?.routeId).toBe("/cuenta");
+  });
 });
