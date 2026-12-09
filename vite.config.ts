@@ -1,20 +1,8 @@
-import { defineConfig } from 'vite'
-import { tanstackStart } from '@tanstack/react-start/plugin/vite'
-import viteReact from '@vitejs/plugin-react'
-import viteTsConfigPaths from 'vite-tsconfig-paths'
-import tailwindcss from '@tailwindcss/vite'
+import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
-  plugins: [
-    viteTsConfigPaths({
-      projects: ['./tsconfig.json'],
-    }),
-    tailwindcss(),
-    tanstackStart({
-      server: {
-        entry: 'src/server.ts',
-      },
-    }),
-    viteReact(),
-  ],
-})
+  base: '/rutas-vivas-casablanca/',
+  tanstackStart: {
+    server: { entry: "server" },
+  },
+});
