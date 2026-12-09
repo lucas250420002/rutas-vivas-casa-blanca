@@ -241,6 +241,37 @@
 .legend-items { display: flex; gap: 14px; font-size: 9px; }
 .legend-item { display: flex; gap: 5px; align-items: center; }
 .map-count { position: absolute; bottom: 36px; right: 22px; z-index: 450; display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-float); border-radius: 5px; font-size: 9px; color: var(--primary); }
+.leaflet-tooltip.custom-map-tooltip {
+  background: var(--surface);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-float);
+  border-radius: 6px;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.leaflet-tooltip.custom-map-tooltip::before {
+  border-top-color: var(--border) !important;
+}
+.user-location-marker { background: none; border: none; }
+.user-pulse-dot {
+  width: 22px;
+  height: 22px;
+  background: var(--primary);
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 0 15px var(--primary);
+  position: relative;
+}
+.user-pulse-dot::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  animation: marker-pulse 2s infinite;
+}
 .venue-marker { background: none; border: none; }
 .marker-badge { width: 42px; height: 42px; border: 3px solid var(--surface); border-radius: 50%; display: grid; place-items: center; color: var(--primary-foreground); box-shadow: 0 3px 10px oklch(0.2 0 0 / 0.2); transition: transform 200ms; position: relative; }
 .marker-badge svg { width: 18px; height: 18px; }

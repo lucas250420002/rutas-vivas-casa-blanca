@@ -20,6 +20,63 @@ export const categoryImages: Record<Category, string> = {
 
 export const initialNotices: Notice[] = [
   {
+    id: "18",
+    category: "Noticias",
+    title: "Plaza de Armas de Casablanca: Corazón histórico y punto de encuentro",
+    summary: "El epicentro de la vida comunal, ferias artesanales, paseos familiares y eventos cívicos en el centro de Casablanca.",
+    establishment: "Plaza de Armas",
+    image: "https://images.unsplash.com/photo-1519501025264-65ba15a82390?q=80&w=1200&auto=format&fit=crop",
+    address: "Constitución 100, Casablanca, Valparaíso",
+    schedule: "Abierto 24 horas · Acceso público",
+    lat: -33.3190,
+    lng: -71.4070,
+    date: "Nuevo",
+    status: "Publicado",
+    featured: true
+  },
+  {
+    id: "15",
+    category: "Servicios",
+    title: "Skydive Aloha: Centro de Paracaidismo y Caída Libre",
+    summary: "Centro de caída libre en Tapihue, Casablanca. Vive la mejor experiencia de paracaidismo con vistas incomparables del valle. Valoración: 4.8★ (156 reseñas). Amigable con LGBTQ+. Sitio oficial: skydivealoha.cl",
+    establishment: "Skydive Aloha",
+    image: "https://images.unsplash.com/photo-1521673630659-1e3381a1792e?q=80&w=1200&auto=format&fit=crop",
+    address: "Tapihue, Casablanca, Valparaíso",
+    schedule: "Abierto · Cierra a las 20:00 (Tel: 9 4355 5525)",
+    lat: -33.280,
+    lng: -71.370,
+    date: "Nuevo",
+    status: "Publicado"
+  },
+  {
+    id: "16",
+    category: "Servicios",
+    title: "Estadio Municipal Arturo Echazarreta",
+    summary: "Principal recinto deportivo de la comuna ubicado en Av. Punta Arenas 251. Espacio abierto para la comunidad, eventos y actividades locales. Valoración: 4.2★ (619 reseñas).",
+    establishment: "Estadio Municipal Arturo Echazarreta",
+    image: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?q=80&w=1200&auto=format&fit=crop",
+    address: "Av. Punta Arenas 251, 2480363 Casablanca, Valparaíso",
+    schedule: "Abierto · Lunes a domingo (Tel: (32) 227 7400)",
+    lat: -33.318,
+    lng: -71.406,
+    date: "Nuevo",
+    status: "Publicado"
+  },
+  {
+    id: "17",
+    category: "Viñas",
+    title: "Viña Terranoble Casablanca",
+    summary: "Oficinas y viñedos ubicados en F-830, Casablanca. Vinos excepcionales con el carácter único del valle de clima frío. Valoración: 4.6★ (9 reseñas). Sitio oficial: terranoble.cl",
+    establishment: "Viña Terranoble",
+    image: "https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?q=80&w=1200&auto=format&fit=crop",
+    address: "F-830, Casablanca, Valparaíso",
+    schedule: "Lunes a viernes · 09:00–18:00",
+    lat: -33.305,
+    lng: -71.415,
+    date: "Nuevo",
+    status: "Publicado"
+  },
+  {
     id: "1",
     category: "Viñas",
     title: "Un brindis por el valle: vive la experiencia de Viña Casas del Bosque",
@@ -230,4 +287,9 @@ export function moderateNotice(notices: Notice[], id: string, status: "Publicado
 export function submitNotice(notices: Notice[], notice: Notice, role: Role) {
   if (role !== "Prestador Local") return notices;
   return [{ ...notice, status: "Pendiente" as const }, ...notices];
+}
+
+export function updateNotice(notices: Notice[], updated: Notice, role: Role) {
+  if (role !== "Admin Municipal") return notices;
+  return notices.map(n => n.id === updated.id ? updated : n);
 }

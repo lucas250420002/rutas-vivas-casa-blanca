@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, Marker, Popup, useMap } from "react-leaflet";
+import { MapContainer, Marker, Popup, Tooltip, useMap } from "react-leaflet";
 import L from "leaflet";
 import { maplibreGL } from "@maplibre/maplibre-gl-leaflet";
 import { setWorkerUrl } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
-import { MapPin, Plus, Minus, LocateFixed, Clock, ArrowUpRight, X, Compass } from "lucide-react";
+import { MapPin, Plus, Minus, LocateFixed, Navigation, Clock, ArrowUpRight, X, Compass } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CategoryIcon } from "@/components/category-icon";
 import { categoryTone, type Notice } from "@/lib/rutas";
@@ -15,6 +15,37 @@ const iconPaths: Record<string, string> = {
   coastal: '<path d="M5 3h14v18H5zM8 7h8m-8 4h8m-8 4h3m3 0h2m-8 3h8"/>',
   gastronomy: '<path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v18M19 3c-4 2-4 8 0 8V3Zm0 8v10"/>',
 };
+function LocationControl({ setUserLocation }: { setUserLocation: (pos: [number, number]) => void }) {
+  const map = useMap();
+  const handleLocateUser = () => {
+    if (!navigator.geolocation) {
+      alert("Tu navegador no soporta geolocalización.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        setUserLocation([lat, lng]);
+        map.flyTo([lat, lng], 15, { duration: 1.5 });
+      },
+      () => {
+        alert("No se pudo obtener tu ubicación. Por favor, asegúrate de permitir el acceso a tu ubicación.");
+      },
+      { enableHighAccuracy: true }
+    );
+  };
+
+  return (
+    <div className="map-tools">
+      <Button variant="outline" size="icon" className="map-tool" title="Mi ubicación actual" aria-label="Mi ubicación actual" onClick={handleLocateUser}><Navigation size={18} /></Button>
+      <Button variant="outline" size="icon" className="map-tool" title="Acercar" aria-label="Acercar" onClick={() => map.zoomIn()}><Plus size={18} /></Button>
+      <Button variant="outline" size="icon" className="map-tool" title="Alejar" aria-label="Alejar" onClick={() => map.zoomOut()}><Minus size={18} /></Button>
+      <Button variant="outline" size="icon" className="map-tool" title="Volver a Casablanca" aria-label="Volver a Casablanca" onClick={() => map.flyTo([-33.3167, -71.4], 12, { duration: 1 })}><LocateFixed size={18} /></Button>
+    </div>
+  );
+}
+
 function MapLayer({ selected, visible }: { selected: Notice | undefined; visible: boolean }) {
   const map = useMap();
   useEffect(() => {
@@ -36,19 +67,18 @@ function MapLayer({ selected, visible }: { selected: Notice | undefined; visible
     }, 120);
     return () => clearTimeout(timer);
   }, [map, visible, selected]);
-  return <div className="map-tools">
-    <Button variant="outline" size="icon" className="map-tool" title="Acercar" aria-label="Acercar" onClick={() => map.zoomIn()}><Plus /></Button>
-    <Button variant="outline" size="icon" className="map-tool" title="Alejar" aria-label="Alejar" onClick={() => map.zoomOut()}><Minus /></Button>
-    <Button variant="outline" size="icon" className="map-tool" title="Volver a Casablanca" aria-label="Volver a Casablanca" onClick={() => map.flyTo([-33.3167, -71.4], 12, { duration: 1 })}><LocateFixed /></Button>
-  </div>;
+  return null;
 }
 
 function VenueMarker({ notice, active, onSelect }: { notice: Notice; active: boolean; onSelect: (notice: Notice) => void }) {
   const icon = useMemo(() => {
     const tone = categoryTone[notice.category];
-    return L.divIcon({ className: "venue-marker", iconSize: [42, 42], iconAnchor: [21, 21], html: `<div class="marker-badge ${tone} ${active ? "active" : ""}" title="${notice.establishment.replace(/["<>]/g, "")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${iconPaths[tone] ?? iconPaths['coastal']}</svg></div>` });
+    return L.divIcon({ className: "venue-marker", iconSize: [42, 42], iconAnchor: [21, 21], html: `<div class="marker-badge ${tone} ${active ? "active" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${iconPaths[tone] ?? iconPaths['coastal']}</svg></div>` });
   }, [notice, active]);
   return <Marker position={[notice.lat, notice.lng]} icon={icon} title={notice.establishment} eventHandlers={{ click: () => onSelect(notice) }}>
+    <Tooltip direction="top" offset={[0, -22]} opacity={0.98} className="custom-map-tooltip">
+      <span className="font-semibold text-xs whitespace-nowrap">{notice.establishment}</span>
+    </Tooltip>
     <Popup className="custom-map-popup" closeButton={false}>
       <div className="popup-card">
         <img src={notice.image} alt={notice.establishment} className="popup-photo" />
@@ -66,11 +96,23 @@ export default function CasablancaMap({ notices, selected, onSelect, onClose, vi
   notices: Notice[]; selected: Notice | undefined; onSelect: (notice: Notice) => void; onClose: () => void; visible: boolean;
 }) {
   const [ready, setReady] = useState(false);
+  const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   useEffect(() => { setReady(true); }, []);
   return <>
     {ready && <MapContainer center={[-33.3167, -71.4]} zoom={12} minZoom={8} maxZoom={18} zoomControl={false} scrollWheelZoom>
       <MapLayer selected={selected} visible={visible} />
+      <LocationControl setUserLocation={setUserLocation} />
       {notices.map(n => <VenueMarker key={n.id} notice={n} active={n.id === selected?.id} onSelect={onSelect} />)}
+      {userLocation && (
+        <Marker position={userLocation} icon={L.divIcon({ className: "user-location-marker", iconSize: [30, 30], iconAnchor: [15, 15], html: `<div class="user-pulse-dot" title="Estás aquí"></div>` })}>
+          <Popup className="custom-map-popup" closeButton={false}>
+            <div className="popup-card p-3 text-center">
+              <h4 className="font-bold text-xs mb-1">¡Estás aquí!</h4>
+              <p className="text-[10px] text-muted-foreground">Ubicación obtenida por GPS</p>
+            </div>
+          </Popup>
+        </Marker>
+      )}
     </MapContainer>}
     <div className="map-location"><Compass size={23} className="text-primary" /><div><strong>Casablanca y sus alrededores</strong><small>Valle, campo y mar · Región de Valparaíso</small></div></div>
     <div className="map-legend"><h3>Un valle, muchas experiencias</h3><div className="legend-items">
