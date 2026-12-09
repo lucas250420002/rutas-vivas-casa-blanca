@@ -17,11 +17,4 @@ export default defineConfig({
     }),
     viteReact(),
   ],
-  nitro: {
-    preset: 'vercel',
-    prerender: {
-      crawlLinks: false,
-      routes: [],
-    },
-  },
 })
