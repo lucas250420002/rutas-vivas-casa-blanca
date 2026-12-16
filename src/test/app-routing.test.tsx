@@ -25,4 +25,8 @@ describe("App routing", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes("/cuenta").at(-1)?.routeId).toBe("/cuenta");
   });
+  it("opens the event calendar at /eventos", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/eventos").at(-1)?.routeId).toBe("/eventos");
+  });
 });

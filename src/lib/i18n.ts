@@ -8,6 +8,7 @@ export const translations = {
     mapa: "Mapa",
     cuenta: "Mi perfil",
     mainNavigation: "Navegación principal",
+    menu: "Menú",
     todo: "Todo",
     mercados: "Mercados",
     vinas: "Viñas",
@@ -197,6 +198,7 @@ export const translations = {
     operationalAccount: "Cuenta operativa",
     invalidCoordinates: "Usa coordenadas dentro del valle de Casablanca.",
     invalidNotice: "Revisa los datos del aviso antes de enviarlo.",
+    calendar: "Calendario",
     calendarTitle: "Calendario de Eventos de Casablanca",
     calendarDescription:
       "Agenda referencial del valle. Confirma fecha y acceso con cada organización.",
@@ -233,6 +235,7 @@ export const translations = {
     mapa: "Map",
     cuenta: "My profile",
     mainNavigation: "Main navigation",
+    menu: "Menu",
     todo: "All",
     mercados: "Markets",
     vinas: "Wineries",
@@ -417,6 +420,7 @@ export const translations = {
     operationalAccount: "Operational account",
     invalidCoordinates: "Use coordinates inside Casablanca Valley.",
     invalidNotice: "Check the notice details before sending.",
+    calendar: "Calendar",
     calendarTitle: "Casablanca Events Calendar",
     calendarDescription:
       "Reference schedule for the valley. Confirm dates and access with each organizer.",
@@ -452,6 +456,7 @@ export const translations = {
     mapa: "Carte",
     cuenta: "Mon profil",
     mainNavigation: "Navigation principale",
+    menu: "Menu",
     todo: "Tout",
     mercados: "Marchés",
     vinas: "Domaines viticoles",
@@ -640,6 +645,7 @@ export const translations = {
     operationalAccount: "Compte opérationnel",
     invalidCoordinates: "Utilisez des coordonnées dans la vallée de Casablanca.",
     invalidNotice: "Vérifiez les informations de l’avis avant de l’envoyer.",
+    calendar: "Calendrier",
     calendarTitle: "Calendrier des Événements de Casablanca",
     calendarDescription:
       "Agenda indicatif de la vallée. Confirmez les dates et l’accès auprès des organisateurs.",
@@ -676,6 +682,7 @@ export const translations = {
     mapa: "Mapa",
     cuenta: "Meu perfil",
     mainNavigation: "Navegação principal",
+    menu: "Menu",
     todo: "Todos",
     mercados: "Mercados",
     vinas: "Vinícolas",
@@ -864,6 +871,7 @@ export const translations = {
     operationalAccount: "Conta operacional",
     invalidCoordinates: "Use coordenadas dentro do vale de Casablanca.",
     invalidNotice: "Revise os dados do aviso antes de enviar.",
+    calendar: "Calendário",
     calendarTitle: "Calendário de Eventos de Casablanca",
     calendarDescription:
       "Agenda de referência do vale. Confirme datas e acesso com cada organização.",

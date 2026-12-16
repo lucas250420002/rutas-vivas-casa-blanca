@@ -1,7 +1,7 @@
 create table if not exists public.perfiles_usuario (
   usuario_id uuid primary key references auth.users(id) on delete cascade,
-  rol text not null default 'turista'
-    check (rol in ('turista', 'prestador_local')),
+  rol text not null default 'visitante'
+    check (rol in ('visitante', 'turista', 'prestador_local', 'admin_municipal')),
   created_at timestamptz not null default now()
 );
 
@@ -61,7 +61,7 @@ as $$
     );
 $$;
 
-create or replace function public.crear_perfil_turista()
+create or replace function public.crear_perfil_usuario_por_defecto()
 returns trigger
 language plpgsql
 security definer
@@ -69,19 +69,20 @@ set search_path = ''
 as $$
 begin
   insert into public.perfiles_usuario (usuario_id, rol)
-  values (new.id, 'turista')
+  values (new.id, 'visitante')
   on conflict (usuario_id) do nothing;
   return new;
 end;
 $$;
 
 drop trigger if exists crear_perfil_turista_despues_de_registro on auth.users;
-create trigger crear_perfil_turista_despues_de_registro
+drop trigger if exists crear_perfil_usuario_despues_de_registro on auth.users;
+create trigger crear_perfil_usuario_despues_de_registro
   after insert on auth.users
-  for each row execute function public.crear_perfil_turista();
+  for each row execute function public.crear_perfil_usuario_por_defecto();
 
 insert into public.perfiles_usuario (usuario_id, rol)
-select id, 'turista'
+select id, 'visitante'
 from auth.users
 on conflict (usuario_id) do nothing;
 

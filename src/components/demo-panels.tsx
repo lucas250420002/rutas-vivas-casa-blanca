@@ -141,6 +141,16 @@ export function PublishDialog({
   const [images, setImages] = useState<string[]>([]);
   const [imagesProcessing, setImagesProcessing] = useState(false);
   const [formError, setFormError] = useState("");
+  const [address, setAddress] = useState("");
+  const [lat, setLat] = useState("-33.3167");
+  const [lng, setLng] = useState("-71.4000");
+
+  const casablancaPresets = [
+    { label: "Plaza de Armas", address: "Plaza de Armas, Casablanca", lat: "-33.3167", lng: "-71.4000" },
+    { label: "Municipalidad", address: "Av. Constitución #111, Casablanca", lat: "-33.3170", lng: "-71.4020" },
+    { label: "Zona de Viñas", address: "F-830 Ruta del Vino, Casablanca", lat: "-33.3220", lng: "-71.4010" },
+    { label: "Lo Vásquez", address: "Ruta 68 Km 78, Lo Vásquez", lat: "-33.2566", lng: "-71.4394" },
+  ];
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -261,12 +271,37 @@ export function PublishDialog({
               onBusyChange={setImagesProcessing}
               t={t}
             />
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="form-field text-xs font-semibold text-muted-foreground">
+                  Sugerencias rápidas (Casablanca)
+                </label>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {casablancaPresets.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => {
+                      setAddress(preset.address);
+                      setLat(preset.lat);
+                      setLng(preset.lng);
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-secondary/85 transition"
+                  >
+                    📍 {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
             <label className="form-field">
               {t.exactAddress}
               <input
                 name="address"
                 required
                 maxLength={150}
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
                 placeholder={t.addressPlaceholder}
                 className="h-10"
               />
@@ -291,7 +326,8 @@ export function PublishDialog({
                   min="-90"
                   max="90"
                   required
-                  defaultValue="-33.3167"
+                  value={lat}
+                  onChange={(e) => setLat(e.target.value)}
                   className="h-10"
                 />
               </label>
@@ -304,7 +340,8 @@ export function PublishDialog({
                   min="-180"
                   max="180"
                   required
-                  defaultValue="-71.4000"
+                  value={lng}
+                  onChange={(e) => setLng(e.target.value)}
                   className="h-10"
                 />
               </label>

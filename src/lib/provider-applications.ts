@@ -59,10 +59,11 @@ export async function getSupabaseProfileRole(userId: string): Promise<Role> {
     }
     throw error;
   }
-  if (!data) throw new Error("profile-not-found");
-  if (data["rol"] === "turista") return "Visitante";
-  if (data["rol"] === "prestador_local") return "Prestador Local";
-  throw new Error("invalid-profile-role");
+  if (!data) return "Visitante";
+  const roleVal = String(data["rol"] ?? "").trim().toLowerCase();
+  if (roleVal === "prestador_local") return "Prestador Local";
+  if (roleVal === "admin_municipal" || roleVal === "admin") return "Admin Municipal";
+  return "Visitante";
 }
 
 export async function submitProviderApplication(

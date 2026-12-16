@@ -24,6 +24,9 @@ import {
   ShieldCheck,
   Newspaper,
   Map,
+  CalendarDays,
+  ChevronDown,
+  Menu,
   X,
   LoaderCircle,
   Check,
@@ -188,7 +191,9 @@ function useWorkspaceState() {
         ? "map"
         : state.location.pathname === "/cuenta"
           ? "account"
-          : "feed",
+          : state.location.pathname === "/eventos"
+            ? "calendar"
+            : "feed",
   });
   const navigate = useNavigate();
   const [publishOpen, setPublishOpen] = useState(false);
@@ -270,8 +275,9 @@ function useWorkspaceState() {
     };
     window.addEventListener("storage", handleStorage);
 
-    const handleScroll = () => {
-      const currentScrollY = feedRef.current?.scrollTop ?? window.scrollY;
+    const handleScroll = (event: Event) => {
+      const currentScrollY =
+        event.target instanceof HTMLElement ? event.target.scrollTop : window.scrollY;
       if (currentScrollY > lastScrollY.current && currentScrollY > 50) {
         setShowNav(false);
       } else {
@@ -280,16 +286,18 @@ function useWorkspaceState() {
       lastScrollY.current = currentScrollY;
     };
 
-    const feedElem = feedRef.current;
-    if (feedElem) feedElem.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    document.addEventListener("scroll", handleScroll, { passive: true, capture: true });
 
     return () => {
       window.removeEventListener("storage", handleStorage);
-      if (feedElem) feedElem.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("scroll", handleScroll, true);
     };
-  }, [feedRef]);
+  }, []);
+
+  useEffect(() => {
+    setShowNav(true);
+    lastScrollY.current = 0;
+  }, [view]);
 
   useEffect(() => {
     if (!storageReady) return;
@@ -453,10 +461,40 @@ export function RutasWorkspace({ children }: { children: ReactNode }) {
           ? t.rainyWeather
           : t.foggyWeather;
   const [searchOpen, setSearchOpen] = useState(false);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const calendarPopoverRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!calendarOpen) return;
+
+    function closeOnOutsideClick(event: PointerEvent) {
+      if (event.target instanceof Node && !calendarPopoverRef.current?.contains(event.target)) {
+        setCalendarOpen(false);
+      }
+    }
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setCalendarOpen(false);
+    }
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [calendarOpen]);
+
   useEffect(() => {
     document.documentElement.lang = lang;
     const pageTitle =
-      view === "account" ? t.accountTitle : view === "map" ? t.mapLabel : t.noticias;
+      view === "account"
+        ? t.accountTitle
+        : view === "map"
+          ? t.mapLabel
+          : view === "calendar"
+            ? t.calendarTitle
+            : t.noticias;
     document.title = `${pageTitle} · ${t.brandName} ${t.brandPlace}`;
   }, [lang, t, view]);
 
@@ -483,6 +521,32 @@ export function RutasWorkspace({ children }: { children: ReactNode }) {
               </div>
             </Link>
             <div className="header-actions">
+              <div className="calendar-popover-root" ref={calendarPopoverRef}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 shadow-xs"
+                  aria-label={calendarOpen ? t.cerrar : t.calendarTitle}
+                  aria-expanded={calendarOpen}
+                  aria-haspopup="dialog"
+                  title={calendarOpen ? t.cerrar : t.calendarTitle}
+                  onClick={() => setCalendarOpen((open) => !open)}
+                >
+                  {calendarOpen ? <X size={16} /> : <CalendarDays size={16} />}
+                  <span className="hidden sm:inline">{t.calendar}</span>
+                </Button>
+                {calendarOpen && (
+                  <div
+                    id="event-calendar-popover"
+                    className="calendar-popover"
+                    role="dialog"
+                    aria-label={t.calendarTitle}
+                  >
+                    <EventCalendar session={session} t={t} lang={lang} />
+                  </div>
+                )}
+              </div>
               <select
                 value={lang}
                 onChange={(e) => setLang(e.target.value as Language)}
@@ -690,8 +754,6 @@ export function FeedView() {
     sentinelRef,
     loading,
     setLoading,
-    session,
-    lang,
     t,
   } = useWorkspace();
   const [reading, setReading] = useState<Notice>();
@@ -752,7 +814,6 @@ export function FeedView() {
           </div>
         </div>
       </div>
-      <EventCalendar session={session} t={t} lang={lang} />
       {filtered.slice(0, visibleCount).map((n) => (
         <NewsCard
           key={n.id}
@@ -860,6 +921,15 @@ export function FeedView() {
           )}
         </DialogContent>
       </Dialog>
+    </section>
+  );
+}
+
+export function EventCalendarView() {
+  const { feedRef, session, t, lang } = useWorkspace();
+  return (
+    <section ref={feedRef} className="feed-panel event-calendar-page" aria-label={t.calendarTitle}>
+      <EventCalendar session={session} t={t} lang={lang} />
     </section>
   );
 }
@@ -1165,7 +1235,9 @@ export function AccountView() {
       setRole(next.role);
       setPublishOpen(false);
       setModerationOpen(false);
-      setFeedback(mode === "register" ? "Cuenta de usuario creada con éxito" : "Sesión iniciada con éxito");
+      setFeedback(
+        mode === "register" ? "Cuenta de usuario creada con éxito" : "Sesión iniciada con éxito",
+      );
     } catch (error) {
       console.error("Could not authenticate.", error);
       setAuthError(authErrorMessage(error, t));
@@ -1232,10 +1304,19 @@ export function AccountView() {
             </div>
             {!session ? (
               <form className="notice-form space-y-3" onSubmit={(event) => void handleAuth(event)}>
-                <p className="text-xs text-muted-foreground">Ingresa con tu nombre de usuario (sin necesidad de correo) para probar las funciones rápidamente.</p>
+                <p className="text-xs text-muted-foreground">
+                  Ingresa con tu nombre de usuario (sin necesidad de correo) para probar las
+                  funciones rápidamente.
+                </p>
                 <label className="form-field">
                   Nombre de usuario
-                  <input name="username" type="text" required placeholder="ej. prestador_local" className="h-10 px-3 rounded-md border border-input bg-background text-foreground" />
+                  <input
+                    name="username"
+                    type="text"
+                    required
+                    placeholder="ej. prestador_local"
+                    className="h-10 px-3 rounded-md border border-input bg-background text-foreground"
+                  />
                 </label>
                 <label className="form-field">
                   Contraseña
@@ -1271,7 +1352,11 @@ export function AccountView() {
                   </p>
                 )}
                 <Button type="submit" disabled={authBusy} className="w-full h-11">
-                  {authBusy ? t.authBusy : mode === "register" ? "Crear cuenta de usuario" : "Entrar con usuario"}
+                  {authBusy
+                    ? t.authBusy
+                    : mode === "register"
+                      ? "Crear cuenta de usuario"
+                      : "Entrar con usuario"}
                 </Button>
                 <Button
                   type="button"
@@ -1282,19 +1367,41 @@ export function AccountView() {
                     setAuthError("");
                   }}
                 >
-                  {mode === "register" ? "¿Ya tienes usuario? Inicia sesión" : "¿Nuevo usuario? Crear cuenta"}
+                  {mode === "register"
+                    ? "¿Ya tienes usuario? Inicia sesión"
+                    : "¿Nuevo usuario? Crear cuenta"}
                 </Button>
 
                 <div className="pt-3 border-t border-border mt-3 space-y-2">
-                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider text-center">⚡ Acceso Rápido para Demostración</p>
+                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider text-center">
+                    ⚡ Acceso Rápido para Demostración
+                  </p>
                   <div className="grid grid-cols-3 gap-2">
-                    <Button type="button" variant="outline" size="sm" onClick={() => handleDemoLogin("Visitante")} className="text-xs">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleDemoLogin("Visitante")}
+                      className="text-xs"
+                    >
                       👤 Turista
                     </Button>
-                    <Button type="button" variant="outline" size="sm" onClick={() => handleDemoLogin("Prestador Local")} className="text-xs">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleDemoLogin("Prestador Local")}
+                      className="text-xs"
+                    >
                       🏢 Prestador
                     </Button>
-                    <Button type="button" variant="outline" size="sm" onClick={() => handleDemoLogin("Admin Municipal")} className="text-xs">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleDemoLogin("Admin Municipal")}
+                      className="text-xs"
+                    >
                       🏛️ Admin
                     </Button>
                   </div>
@@ -1448,9 +1555,16 @@ export function AccountView() {
                             size="sm"
                             onClick={() => {
                               const nextStatus = n.status === "Oculto" ? "Publicado" : "Oculto";
-                              setNotices((current) => moderateNotice(current, n.id, nextStatus, role));
-                              void updateSupabaseNoticeStatus(n.id, nextStatus === "Publicado" ? "Publicado" : "Oculto");
-                              setFeedback(nextStatus === "Publicado" ? t.approvedFeedback : t.hiddenFeedback);
+                              setNotices((current) =>
+                                moderateNotice(current, n.id, nextStatus, role),
+                              );
+                              void updateSupabaseNoticeStatus(
+                                n.id,
+                                nextStatus === "Publicado" ? "Publicado" : "Oculto",
+                              );
+                              setFeedback(
+                                nextStatus === "Publicado" ? t.approvedFeedback : t.hiddenFeedback,
+                              );
                             }}
                           >
                             {n.status === "Oculto" ? t.approve : t.hide}

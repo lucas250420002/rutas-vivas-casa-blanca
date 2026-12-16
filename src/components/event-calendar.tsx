@@ -8,7 +8,6 @@ import {
   MapPin,
   Pencil,
   Plus,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -165,18 +164,18 @@ export function EventCalendar({ session, t, lang }: EventCalendarProps) {
 
   if (!session) {
     return (
-      <section className="mb-6 overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-br from-card via-card to-primary/5 shadow-sm">
-        <div className="flex flex-col items-center gap-4 p-6 text-center sm:p-8">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-            <LockKeyhole size={27} aria-hidden="true" />
+      <section className="mx-auto mb-6 max-w-2xl rounded-xl border border-border bg-card">
+        <div className="flex flex-col items-center gap-4 p-5 text-center sm:p-7">
+          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+            <LockKeyhole size={20} aria-hidden="true" />
           </div>
           <div className="max-w-xl space-y-2">
-            <h2 className="text-xl font-bold tracking-tight text-foreground">
+            <h2 className="text-lg font-semibold tracking-tight text-foreground">
               {t.calendarLockedTitle}
             </h2>
-            <p className="text-sm leading-relaxed text-muted-foreground">{t.calendarLockedDesc}</p>
+            <p className="text-sm text-muted-foreground">{t.calendarLockedDesc}</p>
           </div>
-          <Button asChild className="gap-2">
+          <Button asChild size="sm" className="gap-2">
             <Link to="/cuenta">
               <CalendarIcon size={16} aria-hidden="true" />
               {t.goToAccount}
@@ -189,18 +188,20 @@ export function EventCalendar({ session, t, lang }: EventCalendarProps) {
 
   return (
     <section
-      className="mb-6 rounded-2xl border border-border/70 bg-card p-4 shadow-sm sm:p-6"
+      className="mx-auto mb-6 w-full max-w-5xl space-y-5"
       aria-labelledby="event-calendar-title"
     >
-      <header className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3">
-          <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <CalendarIcon size={20} aria-hidden="true" />
-          </div>
+      <header className="flex flex-col gap-3 border-b border-border/70 pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-2.5">
+          <CalendarIcon
+            size={19}
+            className="mt-0.5 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
           <div>
             <h2
               id="event-calendar-title"
-              className="text-lg font-bold tracking-tight text-foreground"
+              className="text-lg font-semibold tracking-tight text-foreground"
             >
               {t.calendarTitle}
             </h2>
@@ -208,7 +209,7 @@ export function EventCalendar({ session, t, lang }: EventCalendarProps) {
           </div>
         </div>
         {isAdmin && (
-          <Button onClick={openCreateDialog} className="gap-2 self-start sm:self-auto">
+          <Button size="sm" onClick={openCreateDialog} className="gap-2 self-start sm:self-auto">
             <Plus size={16} aria-hidden="true" />
             {t.newEvent}
           </Button>
@@ -224,7 +225,7 @@ export function EventCalendar({ session, t, lang }: EventCalendarProps) {
         </p>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(280px,360px)_minmax(0,1fr)]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(280px,360px)_minmax(0,1fr)]">
         <Calendar
           mode="single"
           selected={selectedDate}
@@ -237,41 +238,35 @@ export function EventCalendar({ session, t, lang }: EventCalendarProps) {
               "relative after:absolute after:bottom-1 after:left-1/2 after:h-1 after:w-1 after:-translate-x-1/2 after:rounded-full after:bg-amber-500",
           }}
           aria-label={t.calendarTitle}
-          className="mx-auto w-full max-w-sm"
+          className="mx-auto w-full max-w-sm rounded-xl border-border/60 bg-card p-2 shadow-none"
         />
 
         <div className="min-w-0">
           <div className="mb-3 flex items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                {t.eventsForDate}
-              </p>
-              <h3 className="mt-1 text-base font-semibold text-foreground">
+              <p className="text-xs font-medium text-muted-foreground">{t.eventsForDate}</p>
+              <h3 className="mt-1 text-sm font-semibold text-foreground">
                 {formattedSelectedDate}
               </h3>
             </div>
-            <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
+            <span className="text-xs text-muted-foreground">
               {eventsForSelectedDate.length} {t.eventsCount}
             </span>
           </div>
 
           {eventsForSelectedDate.length === 0 ? (
-            <div className="flex min-h-36 flex-col items-center justify-center rounded-xl border border-dashed border-border p-5 text-center">
-              <Sparkles size={20} className="mb-2 text-muted-foreground" aria-hidden="true" />
-              <p className="text-sm text-muted-foreground">{t.noEventsOnDate}</p>
+            <div className="rounded-lg border border-border/70 px-4 py-6 text-sm text-muted-foreground">
+              {t.noEventsOnDate}
             </div>
           ) : (
-            <ul className="space-y-3">
+            <ul className="divide-y divide-border/70">
               {eventsForSelectedDate.map((event) => {
                 const isAttending = attendingIds.includes(event.id);
                 return (
-                  <li
-                    key={event.id}
-                    className="rounded-xl border border-border/70 bg-background p-4 shadow-sm"
-                  >
+                  <li key={event.id} className="py-4 first:pt-0 last:pb-0">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <span className="mb-2 inline-flex rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+                        <span className="mb-1.5 inline-flex text-xs font-medium text-primary">
                           {categoryLabel(event.category, t)}
                         </span>
                         <h4 className="font-semibold leading-snug text-foreground">
@@ -317,7 +312,8 @@ export function EventCalendar({ session, t, lang }: EventCalendarProps) {
                     <Button
                       type="button"
                       variant={isAttending ? "secondary" : "outline"}
-                      className="mt-4"
+                      size="sm"
+                      className="mt-3"
                       onClick={() => handleAttendance(event.id)}
                     >
                       {isAttending && <CheckCircle2 size={16} aria-hidden="true" />}
